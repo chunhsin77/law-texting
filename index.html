@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
@@ -494,13 +494,20 @@
 <div class="save-modal" id="save-modal">
   <div class="save-box">
     <h3 style="margin-top:0; color:var(--gold);">💾 角色存檔與跨裝置轉移</h3>
-    <p style="font-size:13px; color:var(--text-muted); margin-bottom:6px;">
-      系統每次答題會自動儲存於本機瀏覽器。若需在手機與電腦間轉移進度，請複製下方「存檔代碼」保存：
+    <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">
+      系統已啟用 <strong>localStorage ＋ IndexedDB ＋ 網址書籤</strong> 三重自動存檔。若需手動備份或跨裝置轉移，可使用實體檔案或代碼：
     </p>
-    <textarea id="save-code-text" class="save-code" placeholder="貼上存檔代碼以還原進度..."></textarea>
+    <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+      <button class="btn-primary" style="padding:8px 14px; font-size:13px;" onclick="downloadSaveFile()">⬇️ 下載 .json 存檔檔</button>
+      <label class="btn-secondary" style="display:inline-flex; align-items:center; cursor:pointer;">
+        📂 選擇 .json 檔案還原
+        <input type="file" accept=".json" style="display:none;" onchange="handleSaveFileUpload(event)">
+      </label>
+    </div>
+    <textarea id="save-code-text" class="save-code" placeholder="或在此貼上存檔代碼以還原進度..."></textarea>
     <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
       <button class="btn-secondary" onclick="copySaveCode()">📋 複製代碼</button>
-      <button class="btn-primary" onclick="importSaveCode()">📥 讀取代碼覆蓋進度</button>
+      <button class="btn-secondary" onclick="importSaveCode()">📥 讀取代碼</button>
       <button class="btn-secondary" style="color:#fca5a5;" onclick="resetCharacter()">🗑️ 重置角色</button>
       <button class="btn-secondary" onclick="closeSaveModal()">關閉</button>
     </div>
@@ -508,7 +515,7 @@
 </div>
 
 <script>
-// 題庫資料 (共 294 題)
+// 題庫資料 (共 300 題)
 const MASTER_QUESTIONS = [
   { "id": 1, "subject": "憲法", "question": "依憲法法庭裁判意旨，下列何者因違反憲法權力分立原則而違憲？", "options": { "A": "立法院以法律規定，得經委員會之決議設調查專案小組，對相關議案或與立法委員職權相關之事項行使調查權及調閱權", "B": "立法院以法律規定，調查委員會成立後，其他依法應獨立行使職權之機關及法院亦本於職權進行處理相關案件時，調查委員會得停止調查", "C": "對於經立法委員連署所提出之法律修正案，立法院黨團於二讀會逐條討論程序中提出內容完全不同之再修正動議，且未依規定附具立法理由及進行說明或答辯程序", "D": "立法院以法律規定，於大法官因任期屆滿、辭職、免職或死亡，以致人數未達憲法增修條文所定人數時，總統應於 2 個月內補足提名大法官" }, "answer": "D", "explain": "憲法法庭 113 年憲判字第 9 號判決\n立法院以法律課予總統於大法官出缺時「應於 2 個月內補足提名」之法定義務，逾越立法院職權，實質干涉總統專屬提名權，牴觸權力分立原則而違憲。" },
   { "id": 2, "subject": "憲法", "question": "依司法院解釋意旨，關於憲法基本國策中「保護母性」與「國家應保障婦女之人身安全」之規定，下列何者錯誤？", "options": { "A": "為落實上述規定之意旨，立法者制訂禁止女性勞工於夜間工作之法律應屬合憲", "B": "國家有義務採取各種安全保護措施，保障女性夜行之人身安全", "C": "法律課以有意使女性勞工於夜間工作之雇主，必要時提供宿舍之義務，應屬合憲", "D": "立法目的若係為追求保護女性勞工之人身安全，屬重要公共利益" }, "answer": "A", "explain": "司法院釋字第 807 號解釋 宣告勞基法第 49 條第 1 項原則禁止女性夜間工作違憲。限制女性夜間工作加深性別角色刻板印象，違反憲法第 7 條保障性別平等意旨。故 (A) 稱其合憲屬錯誤。" },
@@ -803,7 +810,13 @@ const MASTER_QUESTIONS = [
   { "id": 291, "subject": "英文", "question": "According to the Restatement (Second) of Contracts, which of the following situations may not terminate offeree's power of acceptance?", "options": { "A": "The offeror revokes his offer before the offer is received by the offeree.", "B": "The offeror dies.", "C": "The offeree makes a counter-offer.", "D": "The offeree rejects but the offeror indicates that the offer still stands." }, "answer": "D", "explain": "句意：「依美國契約法第二次整編，下列何種情形不會消滅受要約人之承諾權限（power of acceptance）？」(D) 受要約人拒絕要約，但要約人明確表示該要約依然有效存續（\"The offeree rejects but the offeror indicates that the offer still stands\"），此時承諾權限不消滅，故選 (D)。(A)要約人在受要約人收到前撤回要約 (B)要約人死亡 (C) 受要約人提出反要約 (D)受要約人拒絕，但要約人表示要約仍然有效" },
   { "id": 292, "subject": "英文", "question": "A _____ is in case a parent corporation owns 90 percent or more of a subsidiary, the Company Act allows the subsidiary to be merged into the parent without necessity of approval by the shareholders' meeting of either corporation.", "options": { "A": "parents merger", "B": "short-form merger", "C": "leveraged buyout", "D": "de facto merger" }, "answer": "B", "explain": "句意：「當母公司持有子公司 90% 以上股份時，公司法允許子公司併入母公司而無須經任何一方股東會決議者，稱為簡易合併（short-form merger）。」（對應我國《企業併購法》第 19 條），故選 (B)。(A)母公司合併  (C) 槓桿收購 (D)實質合併" },
   { "id": 293, "subject": "英文", "question": "Based on the R.O.C. Company Act, a company shall not do which of the following acts without a resolution adopted by a majority of the shareholders present who represent two-thirds or more of the total number of its outstanding shares?", "options": { "A": "To enter into a contract for purchase an important equipment", "B": "To hire an excellent manager", "C": "To transfer the essential part of its business or assets to other company", "D": "To sell an old machine to a third party" }, "answer": "C", "explain": "句意：「依中華民國公司法，公司非有代表已發行股份總數三分之二以上股東出席，以出席股東表決權過半數之同意（股東會特別決議），不得為下列何種行為？」依《公司法》第 185 條第 1 項第 2 款，讓與全部或主要部分之營業或財產（transfer the essential part of its business or assets to other company）須經股東會特別決議，故選 (C)。(A)簽訂採購重要設備合約 (B)聘僱優秀的經理人 (D)將舊機器出售給第三方" },
-  { "id": 294, "subject": "英文", "question": "A criminal conduct is punishable _____.", "options": { "A": "only if it is committed intentionally or negligently", "B": "if a person has a moral obligation to act but has failed to do so", "C": "if it is committed with justification", "D": "if it is committed by a mentally disorder person who is unable to determine right from wrong" }, "answer": "A", "explain": "句意：「犯罪行為唯有在出於故意或過失（only if it is committed intentionally or negligently）時，始予處罰。」（對應我國《刑法》第 12 條第 1 項），故選 (A)。(B)如果一個人有道德義務採取行動，但卻沒有這麼做 (C)如果行為有正當理由 (D)若行為人因精神障礙而無辦識能力者 " }
+  { "id": 294, "subject": "英文", "question": "A criminal conduct is punishable _____.", "options": { "A": "only if it is committed intentionally or negligently", "B": "if a person has a moral obligation to act but has failed to do so", "C": "if it is committed with justification", "D": "if it is committed by a mentally disorder person who is unable to determine right from wrong" }, "answer": "A", "explain": "句意：「犯罪行為唯有在出於故意或過失（only if it is committed intentionally or negligently）時，始予處罰。」（對應我國《刑法》第 12 條第 1 項），故選 (A)。(B)如果一個人有道德義務採取行動，但卻沒有這麼做 (C)如果行為有正當理由 (D)若行為人因精神障礙而無辦識能力者 " },
+  { "id": 295, "subject": "英文", "question": "Which one of the following statements is INCORRECT?", "options": { "A": "Specific deterrence includes deterrence by incapacitation and deterrence by intimidation.", "B": "According to the theory of retribution, punishment expresses the moral condemnation of the community.", "C": "According to the theory of general deterrence, we punish a criminal to deter him from committing additional crimes in the future.", "D": "According to the theory of rehabilitation, the criminal justice system should try to prevent a criminal from committing further crimes by educating him." }, "answer": "C", "explain": "句意：「下列敘述何者錯誤？」(C) 稱「依一般預防理論（general deterrence），我們處罰犯罪人是為了嚇阻該名犯罪人本人未來再犯」——這其實是「特別預防理論（specific deterrence）」的定義；一般預防理論旨在嚇阻社會一般大眾犯罪，故 (C) 錯誤。(A)具體威懾包括透過剝奪能力來威懾，以及透過恐嚇來威懾。(B)根據報應理論，懲罰表達了社會的道德譴責。(D)根據報應理論，懲罰表達了社會的道德譴責。" },
+  { "id": 296, "subject": "英文", "question": "Which one of the following is NOT the purpose of criminal punishment?", "options": { "A": "retribution", "B": "deterrence", "C": "rehabilitation", "D": "compensation" }, "answer": "D", "explain": "句意：「下列何者不是刑罰的目的？」(A) 應報（retribution）、(B) 威嚇／預防（deterrence）、(C) 矯治／教化（rehabilitation）均為刑罰理論之目的；(D) 民事損害賠償（compensation）為民事侵權法目的，非刑罰目的，故選 (D)。" },
+  { "id": 297, "subject": "英文", "question": "According to Article 23 of the R.O.C. Constitution, which of the following is NOT a legitimate reason for the government to restrict, even by law, the people’s freedoms and rights enumerated in Articles 7 to 22 of the Constitution?", "options": { "A": "It is necessary to prevent infringement upon the freedoms of other persons.", "B": "It is necessary to avert an imminent crisis.", "C": "It is necessary to realize the will of the majority citizen.", "D": "It is necessary to maintain social order." }, "answer": "C", "explain": "句意：「依中華民國憲法第 23 條規定，下列何者並非政府得以法律限制憲法第 7 條至第 22 條所列舉人民自由權利之正當理由？」憲法第 23 條四大事由為：防止妨礙他人自由（A）、避免緊急危難（B）、維持社會秩序（D）或增進公共利益；(C) 實現多數公民意志（realize the will of the majority citizen）並非憲法第 23 條限制基本權之公益理由，故選 (C)。" },
+  { "id": 298, "subject": "英文", "question": "To have the Article III of the U.S. Constitution standing to sue in federal court, a plaintiff must show, among other things, that the plaintiff suffered concrete _____.", "options": { "A": "causation", "B": "liberty in fact", "C": "cause of action", "D": "injury in fact" }, "answer": "D", "explain": "句意：「原告欲具備美國憲法第 3 條聯邦法院之訴訟當事人適格（standing to sue），必須證明其遭受具體之事實上損害（injury in fact）。」故選 (D)。(A)因果關係 (B)事實上的自由 (C) 請求權" },
+  { "id": 299, "subject": "英文", "question": "Cutting off church schools from general government services is obviously not the purpose of the First Amendment's ban on state _____ of religion.", "options": { "A": "establishment", "B": "prohibition", "C": "free exercise", "D": "discrimination" }, "answer": "A", "explain": "句意：「切斷教會學校獲得一般公共政府服務的機會，顯然並非美國憲法第一修正案禁止國家設立宗教（establishment of religion，即政教分離條款 Establishment Clause）之目的。」故選 (A)。(B)禁令 (C)自由行使 (D)歧視" },
+  { "id": 300, "subject": "英文", "question": "In a civil case, the document filed by the plaintiff to initiate the lawsuit is called the _____.", "options": { "A": "motion", "B": "claim", "C": "complaint", "D": "pleading" }, "answer": "C", "explain": "句意：「在民事訴訟中，原告為提起訴訟所向法院遞交之書狀稱為起訴狀（complaint）。」故選 (C)。(A)動態 (B)主張 (D)起訴" }
 ];
 
 const SAVE_KEY = 'law_rpg_save_v1';
@@ -1102,7 +1115,436 @@ function importSaveCode() {
     }
     hero = parsed;
     if (!hero.solvedIds) hero.solvedIds = [];
-    saveGame();
+
+const SAVE_KEY = 'law_rpg_save_v1';
+const DB_NAME = 'LawRpgBackupDB';
+const STORE_NAME = 'saves';
+const MAX_LEVEL = 100;
+
+let hero = null;
+let selectedAvatar = '🧙‍♂️';
+let currentSubject = 'ALL';
+let onlyUnansweredMode = false;
+let currentQuestion = null;
+let answeredCurrent = false;
+
+// --- IndexedDB 雙重持久化儲存引擎 ---
+function openSaveDB() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        db.createObjectStore(STORE_NAME);
+      }
+    };
+    req.onsuccess = (e) => resolve(e.target.result);
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+async function writeToIndexedDB(data) {
+  try {
+    const db = await openSaveDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put(data, 'primary_hero');
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch (e) {
+    console.warn('IndexedDB 寫入略過:', e);
+  }
+}
+
+async function readFromIndexedDB() {
+  try {
+    const db = await openSaveDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const req = tx.objectStore(STORE_NAME).get('primary_hero');
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+  } catch (e) {
+    return null;
+  }
+}
+
+async function clearIndexedDB() {
+  try {
+    const db = await openSaveDB();
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).delete('primary_hero');
+  } catch (e) {}
+}
+
+function encodeHeroCode(obj) {
+  const jsonStr = JSON.stringify(obj);
+  return btoa(unescape(encodeURIComponent(jsonStr)));
+}
+
+function decodeHeroCode(code) {
+  const jsonStr = decodeURIComponent(escape(atob(code)));
+  return JSON.parse(jsonStr);
+}
+
+// 計算從 lv 升到 lv+1 所需經驗值
+function getRequiredXP(lv) {
+  if (lv >= MAX_LEVEL) return 0;
+  return Math.floor(50 + (lv * 10) + Math.pow(lv, 1.85) * 0.8);
+}
+
+function getRankTitle(lv) {
+  if (lv >= 100) return '👑 傳說大法官・法界巔峰';
+  if (lv >= 85) return '⚖️ 最高法院庭長';
+  if (lv >= 70) return '🏛️ 憲法法庭大法師';
+  if (lv >= 55) return '⚔️ 資深司法官';
+  if (lv >= 40) return '📜 王牌大律師';
+  if (lv >= 25) return '🛡️ 法學執行官';
+  if (lv >= 10) return '📖 正式法務官';
+  return '🌱 法學見習生';
+}
+
+async function init() {
+  initSubjectDropdown();
+  let loadedHero = null;
+
+  // 1. 優先讀取 localStorage
+  const savedLS = localStorage.getItem(SAVE_KEY);
+  if (savedLS) {
+    try {
+      loadedHero = JSON.parse(savedLS);
+    } catch (e) {}
+  }
+
+  // 2. 若 localStorage 為空或較舊，檢查 IndexedDB 備援
+  const savedIDB = await readFromIndexedDB();
+  if (savedIDB && savedIDB.name) {
+    if (!loadedHero || (savedIDB.totalCount || 0) > (loadedHero.totalCount || 0)) {
+      loadedHero = savedIDB;
+    }
+  }
+
+  // 3. 若前兩者皆無，檢查網址 Hash (#save=...) 是否帶有書籤存檔
+  if (!loadedHero && window.location.hash && window.location.hash.startsWith('#save=')) {
+    try {
+      const hashCode = decodeURIComponent(window.location.hash.slice(6));
+      const parsedHash = decodeHeroCode(hashCode);
+      if (parsedHash && parsedHash.name && typeof parsedHash.level === 'number') {
+        loadedHero = parsedHash;
+      }
+    } catch (e) {}
+  }
+
+  if (loadedHero && loadedHero.name && typeof loadedHero.level === 'number') {
+    hero = loadedHero;
+    if (!hero.solvedIds) hero.solvedIds = [];
+    await saveGame(true);
+    showGameScreen();
+    return;
+  }
+
+  document.getElementById('create-screen').style.display = 'block';
+}
+
+function selectAvatar(el) {
+  document.querySelectorAll('.avatar-opt').forEach(opt => opt.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedAvatar = el.getAttribute('data-avatar');
+}
+
+async function createCharacter() {
+  const nameInput = document.getElementById('hero-name-input').value.trim();
+  const heroName = nameInput || '無名法學士';
+  hero = {
+    name: heroName,
+    avatar: selectedAvatar,
+    level: 1,
+    xp: 0,
+    correctCount: 0,
+    totalCount: 0,
+    streak: 0,
+    solvedIds: [],
+    updatedAt: new Date().toISOString()
+  };
+  await saveGame(true);
+  showGameScreen();
+}
+
+function showGameScreen() {
+  document.getElementById('create-screen').style.display = 'none';
+  document.getElementById('game-screen').style.display = 'block';
+  updateHUD();
+  nextBattle();
+}
+
+function initSubjectDropdown() {
+  const select = document.getElementById('subject-filter');
+  const subjects = [...new Set(MASTER_QUESTIONS.map(q => q.subject))];
+  select.innerHTML = `<option value="ALL">🌐 全部科目隨機討伐 (共 ${MASTER_QUESTIONS.length} 題)</option>`;
+  subjects.forEach(subj => {
+    const cnt = MASTER_QUESTIONS.filter(q => q.subject === subj).length;
+    const opt = document.createElement('option');
+    opt.value = subj;
+    opt.innerText = `📘 ${subj} (共 ${cnt} 題)`;
+    select.appendChild(opt);
+  });
+}
+
+function onFilterChange() {
+  currentSubject = document.getElementById('subject-filter').value;
+  nextBattle();
+}
+
+function toggleMode() {
+  onlyUnansweredMode = !onlyUnansweredMode;
+  const btn = document.getElementById('mode-btn');
+  btn.innerText = onlyUnansweredMode ? '模式：僅刷未答對題目' : '模式：全題庫隨機';
+  btn.style.borderColor = onlyUnansweredMode ? 'var(--gold)' : 'var(--border)';
+  nextBattle();
+}
+
+function updateHUD() {
+  document.getElementById('hud-avatar').innerText = hero.avatar;
+  document.getElementById('hud-name').innerText = hero.name;
+  document.getElementById('hud-lv').innerText = hero.level >= MAX_LEVEL ? 'Lv.MAX (100)' : `Lv.${hero.level}`;
+  document.getElementById('hud-rank').innerText = `稱號：${getRankTitle(hero.level)}`;
+
+  const reqXP = getRequiredXP(hero.level);
+  if (hero.level >= MAX_LEVEL) {
+    document.getElementById('hud-xp-text').innerText = '已達最高等級 100 級！';
+    document.getElementById('hud-xp-bar').style.width = '100%';
+  } else {
+    document.getElementById('hud-xp-text').innerText = `${hero.xp} / ${reqXP} EXP (還差 ${reqXP - hero.xp})`;
+    const pct = Math.min(100, Math.round((hero.xp / reqXP) * 100));
+    document.getElementById('hud-xp-bar').style.width = `${pct}%`;
+  }
+
+  document.getElementById('stat-correct').innerText = hero.correctCount;
+  document.getElementById('stat-total').innerText = hero.totalCount;
+  document.getElementById('stat-streak').innerText = hero.streak;
+  const rate = hero.totalCount > 0 ? Math.round((hero.correctCount / hero.totalCount) * 100) : 0;
+  document.getElementById('stat-rate').innerText = `${rate}%`;
+}
+
+function getBaseExpReward() {
+  const comboBonus = Math.min(25, hero.streak * 5);
+  return 35 + comboBonus;
+}
+
+function nextBattle() {
+  answeredCurrent = false;
+  document.getElementById('explain-box').style.display = 'none';
+  document.getElementById('next-row').style.display = 'none';
+
+  let pool = currentSubject === 'ALL'
+    ? MASTER_QUESTIONS
+    : MASTER_QUESTIONS.filter(q => q.subject === currentSubject);
+
+  if (onlyUnansweredMode) {
+    const unsolved = pool.filter(q => !hero.solvedIds.includes(q.id));
+    if (unsolved.length > 0) {
+      pool = unsolved;
+    } else {
+      alert('🎉 恭喜！此科目範圍內的題目您已全部答對過一次！系統將切換回全題庫隨機出題。');
+      onlyUnansweredMode = false;
+      document.getElementById('mode-btn').innerText = '模式：全題庫隨機';
+    }
+  }
+
+  const randIdx = Math.floor(Math.random() * pool.length);
+  currentQuestion = pool[randIdx];
+
+  const expReward = getBaseExpReward();
+  document.getElementById('q-subject').innerText = `【${currentQuestion.subject}】題號 #${currentQuestion.id}`;
+  document.getElementById('q-reward').innerText = hero.level >= MAX_LEVEL
+    ? '已滿級 (100級)'
+    : `答對獎勵：+${expReward} EXP` + (hero.streak > 0 ? ` (含連勝加成)` : '');
+  document.getElementById('q-text').innerText = currentQuestion.question;
+
+  const optBox = document.getElementById('options-box');
+  optBox.innerHTML = '';
+  for (const [key, val] of Object.entries(currentQuestion.options)) {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.id = `opt-${key}`;
+    btn.innerText = `(${key}) ${val}`;
+    btn.onclick = () => submitAnswer(key);
+    optBox.appendChild(btn);
+  }
+}
+
+async function submitAnswer(chosenKey) {
+  if (answeredCurrent) return;
+  answeredCurrent = true;
+
+  const isCorrect = (chosenKey === currentQuestion.answer);
+  const allBtns = document.querySelectorAll('.opt-btn');
+  allBtns.forEach(b => b.disabled = true);
+
+  hero.totalCount += 1;
+  const explainBox = document.getElementById('explain-box');
+  explainBox.style.display = 'block';
+
+  if (isCorrect) {
+    document.getElementById(`opt-${chosenKey}`).classList.add('correct');
+    const gainedXP = getBaseExpReward();
+    hero.correctCount += 1;
+    hero.streak += 1;
+    if (!hero.solvedIds.includes(currentQuestion.id)) {
+      hero.solvedIds.push(currentQuestion.id);
+    }
+
+    let lvUpMsg = '';
+    if (hero.level < MAX_LEVEL) {
+      hero.xp += gainedXP;
+      let leveledUp = false;
+      while (hero.level < MAX_LEVEL && hero.xp >= getRequiredXP(hero.level)) {
+        hero.xp -= getRequiredXP(hero.level);
+        hero.level += 1;
+        leveledUp = true;
+      }
+      if (hero.level >= MAX_LEVEL) {
+        hero.xp = 0;
+      }
+      if (leveledUp) {
+        triggerLevelUpToast(hero.level);
+        lvUpMsg = `\n🎊 恭喜升級！目前達到 Lv.${hero.level}（${getRankTitle(hero.level)}）！`;
+      }
+    }
+
+    explainBox.style.borderLeftColor = 'var(--success)';
+    explainBox.innerHTML = `<strong style="color:var(--success); font-size:16px;">⚔️ 討伐成功！獲得 +${gainedXP} EXP！</strong>${lvUpMsg}\n\n` +
+      `<strong>【法條解析】</strong>\n${currentQuestion.explain || '本題暫無詳細解析。'}`;
+  } else {
+    document.getElementById(`opt-${chosenKey}`).classList.add('wrong');
+    const correctBtn = document.getElementById(`opt-${currentQuestion.answer}`);
+    if (correctBtn) correctBtn.classList.add('correct');
+    hero.streak = 0;
+
+    explainBox.style.borderLeftColor = 'var(--hp)';
+    explainBox.innerHTML = `<strong style="color:#fca5a5; font-size:16px;">💥 遭受反擊！答錯了（正確答案為 ${currentQuestion.answer}），連勝歸零。</strong>\n\n` +
+      `<strong>【法條解析】</strong>\n${currentQuestion.explain || '本題暫無詳細解析。'}`;
+  }
+
+  await saveGame(true);
+  updateHUD();
+  document.getElementById('next-row').style.display = 'flex';
+}
+
+function triggerLevelUpToast(newLv) {
+  const toast = document.getElementById('levelup-toast');
+  toast.innerText = `🎉 LEVEL UP！晉升為 Lv.${newLv}！`;
+  toast.classList.add('show');
+  setTimeout(() => {
+    toast.classList.remove('show');
+  }, 3200);
+}
+
+// 同步寫入 localStorage + IndexedDB + 網址 Hash（無感書籤備援）
+async function saveGame(updateHash = false) {
+  if (!hero) return;
+  hero.updatedAt = new Date().toISOString();
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(hero));
+  } catch (e) {}
+  await writeToIndexedDB(hero);
+  if (updateHash) {
+    try {
+      const code = encodeHeroCode(hero);
+      history.replaceState(null, '', '#save=' + encodeURIComponent(code));
+    } catch (e) {}
+  }
+}
+
+async function manualSave() {
+  await saveGame(true);
+  alert(`✅ 角色「${hero.name}」(Lv.${hero.level}) 的進度已寫入雙重本機資料庫並同步至網址書籤！\n\n💡 提示：若您使用瀏覽器書籤或 iPhone「加入主畫面」，下次開啟將自動載入此進度。`);
+}
+
+function openSaveModal() {
+  const modal = document.getElementById('save-modal');
+  const textarea = document.getElementById('save-code-text');
+  if (hero) {
+    textarea.value = encodeHeroCode(hero);
+  } else {
+    textarea.value = '';
+  }
+  modal.style.display = 'flex';
+}
+
+function closeSaveModal() {
+  document.getElementById('save-modal').style.display = 'none';
+}
+
+function copySaveCode() {
+  const textarea = document.getElementById('save-code-text');
+  if (!textarea.value) return;
+  textarea.select();
+  document.execCommand('copy');
+  alert('📋 存檔代碼已複製到剪貼簿！');
+}
+
+// 一鍵下載 .json 實體存檔
+function downloadSaveFile() {
+  if (!hero) {
+    alert('目前尚未建立角色！');
+    return;
+  }
+  const dataStr = JSON.stringify(hero, null, 2);
+  const blob = new Blob([dataStr], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const dateTag = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `法學勇者存檔_${hero.name}_Lv${hero.level}_${dateTag}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// 讀取 .json 實體存檔
+function handleSaveFileUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!parsed.name || typeof parsed.level !== 'number') {
+        throw new Error('無效的存檔結構');
+      }
+      hero = parsed;
+      if (!hero.solvedIds) hero.solvedIds = [];
+      await saveGame(true);
+      closeSaveModal();
+      showGameScreen();
+      alert(`🎉 成功從檔案載入角色「${hero.name}」(Lv.${hero.level}) 的進度！`);
+    } catch (err) {
+      alert('❌ 檔案格式不符，請選擇正確的「法學勇者存檔 .json」檔案！');
+    }
+    event.target.value = '';
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+async function importSaveCode() {
+  const code = document.getElementById('save-code-text').value.trim();
+  if (!code) {
+    alert('請先貼上存檔代碼！');
+    return;
+  }
+  try {
+    const parsed = decodeHeroCode(code);
+    if (!parsed.name || typeof parsed.level !== 'number') {
+      throw new Error('格式不符');
+    }
+    hero = parsed;
+    if (!hero.solvedIds) hero.solvedIds = [];
+    await saveGame(true);
     closeSaveModal();
     showGameScreen();
     alert(`🎉 成功讀取角色「${hero.name}」(Lv.${hero.level}) 的遊戲進度！`);
@@ -1111,14 +1553,17 @@ function importSaveCode() {
   }
 }
 
-function resetCharacter() {
+async function resetCharacter() {
   if (confirm('⚠️ 確定要刪除目前角色並重新創角嗎？此動作無法復原！')) {
     localStorage.removeItem(SAVE_KEY);
+    await clearIndexedDB();
+    history.replaceState(null, '', window.location.pathname + window.location.search);
     location.reload();
   }
 }
 
 init();
+
 </script>
 </body>
 </html>
